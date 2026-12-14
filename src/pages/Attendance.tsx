@@ -159,13 +159,20 @@ export function SessionAttendance({ sessionId }: { sessionId: string }) {
   const data = useAsync(async () => {
     const session = await getSession(sessionId)
     if (!session) return null
+    const assignments = await listAssignments()
+    const assigned = assignments.some((assignment) =>
+      assignment.group_id === session.group_id &&
+      assignment.subject_id === session.subject_id &&
+      assignment.teacher_id === session.teacher_id,
+    )
+    if (!assigned) return { session, assigned: false, groups: [], subjects: [], students: [], saved: [] }
     const [groups, subjects, students, saved] = await Promise.all([
       listGroups(),
       listSubjects(),
       listStudentsMinimal(),
       listAttendance(sessionId),
     ])
-    return { session, groups, subjects, students: students.filter((s) => s.group_id === session.group_id), saved }
+    return { session, assigned: true, groups, subjects, students: students.filter((s) => s.group_id === session.group_id), saved }
   }, [sessionId])
   const [marks, setMarks] = useState<Record<string, AttendanceStatus>>({})
   const [busy, setBusy] = useState(false)
@@ -186,7 +193,18 @@ export function SessionAttendance({ sessionId }: { sessionId: string }) {
     )
   }
 
-  const { session, students, saved } = d
+  if (!d.assigned) {
+    return (
+      <Page title="Sesión sin asignación">
+        <Notice tone="warn" title="Revisa tu asignación con dirección">
+          Este grupo y curso ya no figuran en tus asignaciones. Pide a dirección que revise tu acceso antes de consultar o registrar la asistencia.
+        </Notice>
+        <button type="button" className="btn btn-ghost" onClick={() => navigate('/asistencia')}>← Mis sesiones</button>
+      </Page>
+    )
+  }
+
+  const { session, students, saved, assigned } = d
   const group = d.groups.find((g) => g.id === session.group_id)
   const subject = d.subjects.find((s) => s.id === session.subject_id)
   const registered = saved.length > 0 || result !== null
@@ -194,7 +212,7 @@ export function SessionAttendance({ sessionId }: { sessionId: string }) {
   const markOf = (id: string): AttendanceStatus => marks[id] ?? 'present'
 
   async function submit() {
-    if (sending.current) return
+    if (sending.current || !assigned) return
     sending.current = true
     setBusy(true)
     setFailure(null)
@@ -214,6 +232,7 @@ export function SessionAttendance({ sessionId }: { sessionId: string }) {
         data.reload() // si el servidor sí guardó, la lectura lo mostrará
       } else {
         setFailure(err) // todo o nada: el servidor rechazó y no guardó ninguna fila
+        if (err.hint === 'ACCESS_DENIED') data.reload()
       }
     } finally {
       sending.current = false
@@ -264,7 +283,7 @@ export function SessionAttendance({ sessionId }: { sessionId: string }) {
             </table>
           </div>
           <Notice tone="info">
-            La advertencia y la revisión son informativas. La decisión académica la toma dirección (pantalla pendiente de B05).
+            La advertencia y la revisión son informativas. Dirección revisa los casos y registra la decisión académica.
           </Notice>
         </Card>
       )}
