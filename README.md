@@ -40,6 +40,10 @@ Los contratos de operaciones están en `docs/`; `supabase/tests/` contiene verif
 
 La evaluación anterior aprobó diez casos seleccionados del MVP. La ampliación de cuatro casos internos, las mediciones de rendimiento, escalabilidad, restauración y satisfacción permanecen pendientes. La publicación del código no acredita aptitud para operar con datos reales. El borrado inmediato de vouchers huérfanos está diferido; `discard-voucher` devuelve `501 DISCARD_DEFERRED` en P0.
 
+## Revisión del 14 de diciembre de 2026
+
+Se corrigió un reintento concurrente de pago y se endurecieron las comprobaciones de destino de los scripts locales. Aplicar también la migración `20261214090000_b03_recheck_idempotency_after_charge_lock.sql` en una instancia propia antes de ejecutar la regresión. Pasaron diez pruebas SQL y tres ejecuciones de concurrencia acotada, en un entorno local aislado. Esto no cierra los cuatro casos internos desde HTTPS ni demuestra escalabilidad. Ver [detalle de la corrección](docs/B03_CORRECCION_CONCURRENCIA_2026-12-14.md) y [pruebas internas](docs/Q01_PRUEBAS_INTERNAS.md).
+
 ## Despliegue
 
 En Cloudflare Pages usar `npm run build`, directorio `dist` y las dos variables públicas Vite de la instancia propia. Migraciones y frontend se despliegan por separado; publicar HTTPS no verifica permisos ni integridad. El demo compartido del equipo permanece restringido a sus integrantes.

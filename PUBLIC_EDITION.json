@@ -1,12 +1,13 @@
 {
   "edition": "public-clean-history",
-  "date": "2026-11-24",
-  "sourceCommit": "5c24b7a702ff01795b864e07831c03e4d32f5535",
+  "date": "2026-12-14",
+  "sourceCommit": "a9ebfa1538764e758e74b382eb8f741bf6a547df",
   "demoAccess": "team-only",
   "license": "MIT",
   "excluded": [
     "docs/GUIA_TECNICA_Y_OPERATIVA.md",
     "docs/PREPARACION_PUBLICACION.md"
   ],
-  "academicArchiveIncluded": false
+  "academicArchiveIncluded": false,
+  "review": "SQL local y concurrencia acotada; aceptación HTTPS adicional pendiente"
 }
