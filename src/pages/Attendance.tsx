@@ -249,7 +249,7 @@ export function SessionAttendance({ sessionId }: { sessionId: string }) {
 
       {uncertain && !registered && (
         <Notice tone="warn" title="No podemos confirmar el resultado">
-          Perdimos la conexión y la lectura no muestra asistencia guardada. Ya puedes volver a enviar: el servidor rechaza duplicados.
+          Perdimos la conexión y la lectura no muestra asistencia guardada. Ya puedes volver a enviar: una asistencia guardada no se vuelve a registrar.
         </Notice>
       )}
       {failure && <ErrorBanner error={failure} />}

@@ -5,6 +5,11 @@
 # working directory name when running `supabase init`.
 project_id = "cloud_project_academy"
 
+[functions.cleanup-vouchers]
+enabled = true
+verify_jwt = true
+entrypoint = "./functions/cleanup-vouchers/index.ts"
+
 [api]
 enabled = true
 # Port to use for the API URL.

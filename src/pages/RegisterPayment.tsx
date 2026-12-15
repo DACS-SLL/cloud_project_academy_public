@@ -97,7 +97,7 @@ export default function RegisterPayment() {
   const [result, setResult] = useState<PaymentResult | null>(null)
   const [recovery, setRecovery] = useState<Recovery>({ phase: 'none' })
   const [search, setSearch] = useState('')
-  // El identificador vive durante todo el intento y se renueva solo tras un pago confirmado.
+  // El identificador se conserva mientras el resultado sea incierto; solo se renueva al confirmar o al rechazar un comprobante expirado.
   const paymentId = useRef(newId())
   const pendingAttempt = useRef<RegisterPaymentInput | null>(loadAttempt())
   const [hasAttempt, setHasAttempt] = useState(pendingAttempt.current !== null)
@@ -227,6 +227,7 @@ export default function RegisterPayment() {
         saveAttempt(null)
         pendingAttempt.current = null
         setHasAttempt(false)
+        if (err.hint === 'PAYMENT_VOUCHER_EXPIRED') { paymentId.current = newId(); setFile(null); setVerified(false) }
         data.reload()
       }
     } finally {
@@ -253,6 +254,7 @@ export default function RegisterPayment() {
         saveAttempt(null)
         pendingAttempt.current = null
         setHasAttempt(false)
+        if (err.hint === 'PAYMENT_VOUCHER_EXPIRED') { paymentId.current = newId(); setFile(null); setVerified(false) }
         data.reload()
       }
     } finally {
@@ -301,19 +303,19 @@ export default function RegisterPayment() {
           puedes registrar otro pago hasta resolverlo.
         </Notice>
       )}
-      {recovery.phase === 'checking' && <Notice tone="info" title="Verificando pago…">Consultando al servidor. No registres otro pago todavía.</Notice>}
+      {recovery.phase === 'checking' && <Notice tone="info" title="Verificando pago…">Comprobando el pago. No registres otro pago todavía.</Notice>}
       {recovery.phase === 'missing' && (
         <Notice
           tone="warn"
-          title="El servidor aún no muestra este pago"
+          title="No encontramos el pago registrado"
           action={
             <button type="button" className="btn btn-primary" onClick={retrySame} disabled={busy}>
-              Reintentar con el mismo identificador
+              Reintentar pago
             </button>
           }
         >
-          Que la consulta no lo encuentre no prueba que no se guardó: puede estar en proceso. Reintenta con el mismo identificador;
-          si ya existe no se duplica. No se genera otro identificador hasta que el servidor responda con un resultado definitivo.
+          El pago puede seguir en proceso. Usa «Reintentar pago» para comprobarlo sin duplicarlo.
+          Espera la confirmación antes de registrar otro pago.
         </Notice>
       )}
       {recovery.phase === 'unknown' && (
@@ -458,6 +460,7 @@ export default function RegisterPayment() {
             </Field>
             <Field label="Voucher (PNG, JPG, WEBP o PDF, máx. 5 MB)" error={errors.file}>
               <input
+                key={paymentId.current}
                 type="file"
                 accept="image/png,image/jpeg,image/webp,application/pdf"
                 onChange={(e) => {
@@ -481,7 +484,7 @@ export default function RegisterPayment() {
 
           {failure && failure.kind !== 'uncertain' && <ErrorBanner error={failure} />}
           {failure?.hint === 'PAYMENT_OVERPAY' && selected && (
-            <Notice tone="info">Saldo actual del cargo según el servidor: {money(selected.balance)}.</Notice>
+            <Notice tone="info">Saldo pendiente de este cargo: {money(selected.balance)}.</Notice>
           )}
           {failure?.kind === 'uncertain' && <Notice tone="warn">{failure.message}</Notice>}
 

@@ -161,7 +161,7 @@ export async function listTeachers(): Promise<TeacherProfile[]> {
 // ---------- Alumnos y apoderados ----------
 
 export const listStudents = () =>
-  rows<Student>(supabase.from('students').select('*').order('full_name', { ascending: true }))
+  rows<Student>(supabase.from('staff_students').select('*').order('full_name', { ascending: true }))
 
 /** Lista mínima para el docente: solo nombre e identificador (F00: sin datos de contacto ni finanzas). */
 export const listStudentsMinimal = () =>
@@ -171,7 +171,7 @@ export const listStudentsMinimal = () =>
 
 export async function findStudentByDni(dni: string): Promise<Student | null> {
   const { data, error } = await supabase
-    .from('students')
+    .from('staff_students')
     .select('*')
     .eq('document_id', dni.trim())
     .limit(1)
@@ -188,19 +188,13 @@ export interface StudentInput {
 
 // El alumno nace sin grupo: el grupo se asigna al activar la matrícula (contrato §1.3).
 export const createStudent = (academyId: string, input: StudentInput) =>
-  one<Student>(
-    supabase
-      .from('students')
-      .insert({
-        academy_id: academyId,
-        full_name: input.full_name.trim(),
-        document_id: input.document_id.trim(),
-        school: input.school.trim(),
-        grade: input.grade.trim(),
-      })
-      .select('*')
-      .single(),
-  )
+  one<Student>(supabase.rpc('create_student', {
+    p_academy_id: academyId,
+    p_full_name: input.full_name.trim(),
+    p_document_id: input.document_id.trim(),
+    p_school: input.school.trim(),
+    p_grade: input.grade.trim(),
+  }).single())
 
 export interface GuardianInput {
   full_name: string
@@ -281,7 +275,7 @@ export interface StudentFile {
 
 export async function getStudentFile(studentId: string): Promise<StudentFile> {
   const [student, guardians, enrollments, charges] = await Promise.all([
-    one<Student>(supabase.from('students').select('*').eq('id', studentId).single()),
+    one<Student>(supabase.from('staff_students').select('*').eq('id', studentId).single()),
     listGuardians(studentId),
     rows<Enrollment>(supabase.from('enrollments').select('*').eq('student_id', studentId)),
     rows<Charge>(supabase.from('charges').select('*').eq('student_id', studentId).order('due_date')),

@@ -38,11 +38,17 @@ La clave de servidor nunca se coloca en `VITE_*`, en el navegador ni en Git. No 
 
 Los contratos de operaciones están en `docs/`; `supabase/tests/` contiene verificaciones SQL y `scripts/verify-*.mjs` comprobaciones de módulos. Ejecutarlas únicamente sobre una instancia ficticia propia. Los verificadores B01–B03 reciben `Q01_DEMO_PASSWORDS_JSON` como objeto correo a contraseña para credenciales distintas, o `Q01_DEMO_PASSWORD` para una instancia aislada con contraseña común. No registrar sus valores en capturas ni salidas compartidas.
 
-La evaluación anterior aprobó diez casos seleccionados del MVP. La ampliación de cuatro casos internos, las mediciones de rendimiento, escalabilidad, restauración y satisfacción permanecen pendientes. La publicación del código no acredita aptitud para operar con datos reales. El borrado inmediato de vouchers huérfanos está diferido; `discard-voucher` devuelve `501 DISCARD_DEFERRED` en P0.
+Los cuatro casos internos pendientes de la evaluación anterior fueron aceptados desde HTTPS. La revisión de interfaz añadió 16 comprobaciones sin errores JavaScript ni incidencias de accesibilidad detectadas, y 62 comprobaciones de permisos API/Storage e aislamiento. Esto no constituye una repetición completa de todos los criterios A01–A14 ni acredita uso con datos reales.
 
-## Revisión del 14 de diciembre de 2026
+## Interfaz y mantenimiento
 
-Se corrigió un reintento concurrente de pago y se endurecieron las comprobaciones de destino de los scripts locales. Aplicar también la migración `20261214090000_b03_recheck_idempotency_after_charge_lock.sql` en una instancia propia antes de ejecutar la regresión. Pasaron diez pruebas SQL y tres ejecuciones de concurrencia acotada, en un entorno local aislado. Esto no cierra los cuatro casos internos desde HTTPS ni demuestra escalabilidad. Ver [detalle de la corrección](docs/B03_CORRECCION_CONCURRENCIA_2026-12-14.md) y [pruebas internas](docs/Q01_PRUEBAS_INTERNAS.md).
+Inicio prioriza cobranza y asistencia; Configuración reúne ciclos y ajustes de cuenta al final de la navegación. Las pantallas se cargan por separado y las exportaciones CSV respetan filtros y protegen frente a fórmulas. La vista `staff_students` y la operación `create_student` permiten restringir las columnas privadas de la tabla de alumnos al docente.
+
+En una instancia existente, aplicar las dos primeras migraciones del 14 de diciembre, publicar el frontend y aplicar después `20261214212000_restrict_student_columns.sql`. En una instancia nueva pueden aplicarse todas antes de publicar. Consultar [operación y limpieza](docs/OPERACION_Y_LIMPIEZA.md).
+
+El worker administrativo `cleanup-vouchers` elimina de forma diferida archivos sin pago asociado con más de 24 horas, conserva comprobantes de pagos confirmados y anulados y registra resultados. El despliegue de la función y su programación requieren configuración propia de Vault; nunca credenciales en el cliente. El descarte inmediato `discard-voucher` sigue deshabilitado.
+
+Se verificó una restauración lógica de 17 tablas y la integridad de diez archivos, más 60 lecturas HTTPS con concurrencia 1/5/10 sin errores. Faltan ensayos de recuperación integral del servicio gestionado y de capacidad a mayor escala. No se publican los registros, cuentas, copias ni evidencias de la instancia del equipo. La [guía de presentación](docs/GUIA_PRESENTACION.md) describe un recorrido ficticio sin distribuir esos datos.
 
 ## Despliegue
 

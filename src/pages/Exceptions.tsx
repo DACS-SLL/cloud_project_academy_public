@@ -30,8 +30,8 @@ export default function Exceptions() {
   const d = data.data
   const today = todayLima()
 
-  if (data.loading && !d) return <Page title="Excepciones"><Loading /></Page>
-  if (data.error && !d) return <Page title="Excepciones"><ErrorBanner error={data.error} onRetry={data.reload} /></Page>
+  if (data.loading && !d) return <Page title="Autorizaciones de matrícula"><Loading /></Page>
+  if (data.error && !d) return <Page title="Autorizaciones de matrícula"><ErrorBanner error={data.error} onRetry={data.reload} /></Page>
   if (!d) return null
 
   const pending = d.enrollments.filter((e) => e.status === 'pending')
@@ -74,7 +74,7 @@ export default function Exceptions() {
   }
 
   return (
-    <Page title="Excepciones" subtitle="Permite que un alumno asista con la inscripción impaga hasta una fecha límite. Ocupa cupo y la deuda se conserva.">
+    <Page title="Autorizaciones de matrícula" subtitle="Permite que un alumno asista con la inscripción impaga hasta una fecha límite. Ocupa cupo y la deuda se conserva.">
       {done && <Notice tone="ok" title="Excepción autorizada">{done}</Notice>}
       {failure && <ErrorBanner error={failure} />}
       {failure?.hint === 'EXCEPTION_STATUS_INVALID' && (
@@ -109,7 +109,7 @@ export default function Exceptions() {
                   {` · Inscripción pendiente: ${money(registrationBalance(selected.id))}`}
                 </p>
                 {cap && cap.available <= 0 && (
-                  <Notice tone="warn">El grupo no tiene vacante: el servidor rechazará la excepción (GROUP_FULL) y no cambiará nada.</Notice>
+                  <Notice tone="warn">El grupo está completo. Libera una vacante antes de autorizar esta matrícula.</Notice>
                 )}
                 <div className="form-grid">
                   <Field label="Motivo" error={errors.reason}>
