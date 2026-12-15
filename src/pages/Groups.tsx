@@ -141,8 +141,8 @@ export default function Groups() {
 
   return (
     <Page
-      title="Grupos y cupos"
-      subtitle="El cupo lo calcula el servidor: solo las matrículas activas o excepcionales lo ocupan."
+      title="Grupos y docentes"
+      subtitle="Organiza los grupos, asigna docentes y consulta las vacantes disponibles."
       actions={
         editing === null && (
           <button type="button" className="btn btn-primary" onClick={() => open()} disabled={!d || d.cycles.length === 0}>
@@ -155,7 +155,7 @@ export default function Groups() {
       {data.loading && <Loading />}
       {data.error && <ErrorBanner error={data.error} onRetry={data.reload} />}
       {d && d.cycles.length === 0 && (
-        <Notice tone="warn">Primero crea un ciclo en «Ciclos y reglas»; cada grupo pertenece a un ciclo.</Notice>
+        <Notice tone="warn">Primero crea un ciclo en Configuración para organizar sus grupos.</Notice>
       )}
 
       {editing !== null && d && (

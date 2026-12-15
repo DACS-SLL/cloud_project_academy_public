@@ -1,7 +1,7 @@
 {
   "edition": "public-clean-history",
-  "date": "2026-12-14",
-  "sourceCommit": "3c28d40bebe47506fe9b297430f4cdf10e6e514e",
+  "date": "2026-12-15",
+  "sourceCommit": "1e04f9ce49603cb20eb38cacf0979d44aa3ac92b",
   "demoAccess": "team-only",
   "license": "MIT",
   "excluded": [
@@ -9,5 +9,5 @@
     "docs/PREPARACION_PUBLICACION.md"
   ],
   "academicArchiveIncluded": false,
-  "review": "SQL local y concurrencia acotada; aceptación HTTPS adicional pendiente"
+  "review": "22 migraciones y 12 pruebas SQL locales; 62 comprobaciones API/Storage y 16 comprobaciones de interfaz HTTPS aprobadas. Los cuatro casos internos se aceptaron previamente; no se declara una repetición completa de A01–A14."
 }

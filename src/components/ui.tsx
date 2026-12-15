@@ -141,17 +141,20 @@ export function Page({
   subtitle,
   actions,
   children,
+  embedded = false,
 }: {
   title: string
   subtitle?: string
   actions?: ReactNode
   children: ReactNode
+  embedded?: boolean
 }) {
+  const Heading = embedded ? 'h2' : 'h1'
   return (
-    <section className="page">
+    <section className={`page${embedded ? ' page-embedded' : ''}`}>
       <header className="page-head">
         <div>
-          <h1>{title}</h1>
+          <Heading>{title}</Heading>
           {subtitle && <p className="subtitle">{subtitle}</p>}
         </div>
         {actions && <div className="page-actions">{actions}</div>}

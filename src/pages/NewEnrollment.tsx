@@ -159,7 +159,7 @@ export default function NewEnrollment() {
         setDone({ studentId: s.id, name: s.full_name })
       } else {
         setCheckResult(
-          'El servidor no tiene registrada esta solicitud. Tus datos siguen en el formulario; puedes confirmar de nuevo.',
+          'No encontramos esta solicitud registrada. Tus datos siguen en el formulario; puedes confirmar de nuevo.',
         )
         setUncertain(false)
       }
@@ -293,7 +293,7 @@ export default function NewEnrollment() {
       {step === 1 && (
         <Card title="Alumno y apoderado">
           <div className="form-grid">
-            <Field label="DNI del alumno (ficticio)" error={errors['student.document_id']}>
+            <Field label="DNI del alumno" error={errors['student.document_id']}>
               <div className="inline-form">
                 <input
                   inputMode="numeric"
@@ -330,20 +330,20 @@ export default function NewEnrollment() {
                 <Field label="Nombre completo" error={errors['guardian1.full_name']}>
                   <input value={form.guardian1.full_name} onChange={(e) => setPerson('guardian1', 'full_name', e.target.value)} />
                 </Field>
-                <Field label="DNI (ficticio)" error={errors['guardian1.document_id']}>
+                <Field label="DNI" error={errors['guardian1.document_id']}>
                   <input inputMode="numeric" maxLength={8} value={form.guardian1.document_id} onChange={(e) => setPerson('guardian1', 'document_id', e.target.value)} />
                 </Field>
-                <Field label="Teléfono (ficticio, 9 dígitos)" error={errors['guardian1.phone']}>
+                <Field label="Teléfono de contacto" error={errors['guardian1.phone']}>
                   <input inputMode="numeric" maxLength={9} value={form.guardian1.phone} onChange={(e) => setPerson('guardian1', 'phone', e.target.value)} />
                 </Field>
                 <h3 className="wide">Segundo apoderado (opcional)</h3>
                 <Field label="Nombre completo" error={errors['guardian2.full_name']}>
                   <input value={form.guardian2.full_name} onChange={(e) => setPerson('guardian2', 'full_name', e.target.value)} />
                 </Field>
-                <Field label="DNI (ficticio)" error={errors['guardian2.document_id']}>
+                <Field label="DNI" error={errors['guardian2.document_id']}>
                   <input inputMode="numeric" maxLength={8} value={form.guardian2.document_id} onChange={(e) => setPerson('guardian2', 'document_id', e.target.value)} />
                 </Field>
-                <Field label="Teléfono (ficticio)" error={errors['guardian2.phone']}>
+                <Field label="Teléfono" error={errors['guardian2.phone']}>
                   <input inputMode="numeric" maxLength={9} value={form.guardian2.phone} onChange={(e) => setPerson('guardian2', 'phone', e.target.value)} />
                 </Field>
               </>
@@ -459,7 +459,7 @@ export default function NewEnrollment() {
               title="No podemos confirmar el resultado"
               action={<button type="button" className="btn btn-ghost" onClick={verify}>Actualizar</button>}
             >
-              Perdimos la conexión. Pulsa «Actualizar» para consultar al servidor si la solicitud quedó registrada; no
+              Perdimos la conexión. Pulsa «Actualizar» para comprobar si la solicitud quedó registrada; no
               repitas la operación todavía.
             </Notice>
           )}

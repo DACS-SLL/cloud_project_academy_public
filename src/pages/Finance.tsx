@@ -6,6 +6,7 @@ import { asAppError } from '../lib/errors'
 import type { AppError } from '../lib/errors'
 import { navigate } from '../lib/router'
 import type { VoidResult } from '../lib/types'
+import { downloadCsv } from '../lib/csv'
 
 /** D06 / D06a — Finanzas (dirección): pagos con voucher y anulación con motivo. */
 export default function Finance() {
@@ -61,7 +62,7 @@ export default function Finance() {
   }
 
   return (
-    <Page title="Finanzas" subtitle="Pagos registrados con su voucher. Solo dirección puede anular, siempre con motivo.">
+    <Page title="Finanzas" subtitle="Historial de pagos, comprobantes y anulaciones." actions={<button className="btn btn-ghost" disabled={!d || !rows.length} onClick={() => downloadCsv('pagos.csv', [['Fecha', 'Alumno', 'Concepto', 'Monto', 'Referencia', 'Estado'], ...rows.map((payment) => { const entry = studentOfCharge(payment.charge_id); return [formatDate(payment.paid_at ?? payment.created_at), entry.student?.full_name, entry.charge ? CHARGE_TYPE_LABEL[entry.charge.type] : '', Number(payment.amount), payment.reference, payment.status === 'confirmed' ? 'Confirmado' : 'Anulado'] })])}>Exportar CSV</button>}>
       {done && (
         <Notice tone="ok" title="Pago anulado">
           Saldo del cargo restaurado: {money(Number(done.charge_balance))}. Estado de la matrícula:{' '}

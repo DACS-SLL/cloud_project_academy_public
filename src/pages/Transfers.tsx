@@ -69,7 +69,7 @@ export default function Transfers() {
         <ErrorBanner error={failure} />
       )}
       {failure && (failure.hint === 'TRANSFER_GROUP_FULL' || failure.hint === 'GROUP_FULL') && (
-        <Notice tone="info">Los cupos de abajo se volvieron a leer del servidor: el grupo de origen y el destino siguen igual.</Notice>
+        <Notice tone="info">El traslado no se realizó. Los grupos y las vacantes siguen sin cambios.</Notice>
       )}
       {uncertain && (
         <Notice tone="warn" title="No podemos confirmar el resultado">
@@ -127,7 +127,7 @@ export default function Transfers() {
                 })}
               </ul>
               {destination && d!.caps[destination.id]?.available <= 0 && (
-                <Notice tone="warn">Este grupo está lleno: el servidor rechazará el traslado y no cambiará nada.</Notice>
+                <Notice tone="warn">Este grupo está completo. Selecciona otro con vacantes disponibles.</Notice>
               )}
               <div className="actions">
                 <button type="button" className="btn btn-primary" onClick={confirm} disabled={busy || !target}>

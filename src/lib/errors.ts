@@ -16,6 +16,8 @@ export interface AppError {
 
 /** Catálogo hint → mensaje claro. Texto propuesto en F00 §4 y F01/F02. */
 const CATALOG: Record<string, string> = {
+  PAYMENT_VOUCHER_EXPIRED: 'El comprobante de este intento ya venció. Adjunta el archivo otra vez y confirma el pago.',
+  INVALID_STUDENT: 'Revisa el nombre del alumno y su DNI de ocho dígitos.',
   // Comunes
   SESSION_REQUIRED: 'Tu sesión terminó. Inicia sesión de nuevo; lo que escribiste en el formulario no se perdió.',
   ACCESS_DENIED: 'Tu rol no tiene acceso a esta acción.',

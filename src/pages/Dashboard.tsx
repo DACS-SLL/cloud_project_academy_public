@@ -1,151 +1,59 @@
-import { useEffect, useState } from 'react'
-import { Badge, Card, Empty, ErrorBanner, Field, Loading, Notice, Page, SeatBar, useAsync } from '../components/ui'
+import { useState } from 'react'
+import { Badge, Card, Empty, ErrorBanner, Loading, Page, SeatBar, useAsync } from '../components/ui'
+import CyclePicker from '../components/CyclePicker'
+import Icon from '../components/Icon'
 import { capacities, cycleCases, listCycles, listEnrollments, listGroups } from '../lib/api'
-import { formatDate, money, SHIFT_LABEL, todayLima } from '../lib/domain'
+import { formatDate, money, SHIFT_LABEL } from '../lib/domain'
 import { navigate } from '../lib/router'
+import { useSession } from '../lib/session'
+import { useSelectedCycle } from '../lib/useSelectedCycle'
 
-/**
- * D01 / C01 — Tablero (dirección y secretaría).
- * La deuda vencida y las faltas vienen de `cycle_cases` (B05): la base ya aplica la fecha
- * excepcional y los pagos anulados. La interfaz solo suma y presenta.
- */
 export default function Dashboard() {
+  const { access } = useSession()
   const cycles = useAsync(listCycles, [])
-  const [cycleId, setCycleId] = useState('')
-  useEffect(() => {
-    if (cycleId || !cycles.data || cycles.data.length === 0) return
-    const today = todayLima()
-    const current = cycles.data.find((c) => c.start_date <= today && today <= c.end_date)
-    setCycleId((current ?? cycles.data[0]).id)
-  }, [cycles.data, cycleId])
-
-  const data = useAsync(
-    async () => {
-      if (!cycleId) return null
-      const [cases, enrollments, groups] = await Promise.all([cycleCases(cycleId), listEnrollments(), listGroups()])
-      const inCycle = groups.filter((g) => g.cycle_id === cycleId)
-      return { cases, enrollments: enrollments.filter((e) => e.cycle_id === cycleId), groups: inCycle, caps: await capacities(inCycle) }
-    },
-    [cycleId],
-  )
+  const [cycleId, setCycleId] = useSelectedCycle(cycles.data)
+  const [tab, setTab] = useState<'debt' | 'attendance'>('debt')
+  const data = useAsync(async () => {
+    if (!cycleId) return null
+    const [cases, enrollments, groups] = await Promise.all([cycleCases(cycleId), listEnrollments(), listGroups()])
+    const selectedGroups = groups.filter((group) => group.cycle_id === cycleId)
+    return { cases, enrollments: enrollments.filter((enrollment) => enrollment.cycle_id === cycleId), groups: selectedGroups, caps: await capacities(selectedGroups) }
+  }, [cycleId])
   const d = data.data
-
-  const debt = (d?.cases ?? []).filter((c) => c.case_type === 'debt')
-  const absences = (d?.cases ?? []).filter((c) => c.case_type === 'attendance')
-  const overdueTotal = debt.reduce((s, c) => s + (c.balance ?? 0), 0)
-  const needDecision = absences.filter((c) => c.status === 'needs_decision')
-  const pending = (d?.enrollments ?? []).filter((e) => e.status === 'pending')
-  const exceptions = (d?.enrollments ?? []).filter((e) => e.status === 'exception')
-
+  const debt = (d?.cases ?? []).filter((entry) => entry.case_type === 'debt').sort((a,b) => (b.balance ?? 0) - (a.balance ?? 0))
+  const absences = (d?.cases ?? []).filter((entry) => entry.case_type === 'attendance' && entry.status !== 'resolved').sort((a,b) => (b.absences ?? 0) - (a.absences ?? 0))
+  const overdue = debt.reduce((sum, entry) => sum + (entry.balance ?? 0), 0)
+  const active = (d?.enrollments ?? []).filter((entry) => ['active', 'exception'].includes(entry.status)).length
+  const pending = (d?.enrollments ?? []).filter((entry) => entry.status === 'pending').length
+  const exceptions = (d?.enrollments ?? []).filter((entry) => entry.status === 'exception').length
+  const date = new Intl.DateTimeFormat('es-PE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Lima' }).format(new Date())
   return (
-    <Page title="Tablero" subtitle="Datos del ciclo elegido. Deuda y faltas calculadas por la base de datos.">
+    <Page title="El día en tu academia" subtitle={date} actions={<button className="btn btn-primary" onClick={() => navigate(access?.role === 'cashier' ? '/matricula/nueva' : '/alumnos')}><Icon name={access?.role === 'cashier' ? 'book' : 'students'} size={17} />{access?.role === 'cashier' ? 'Nueva matrícula' : 'Ver alumnos'}</button>}>
       {cycles.error && <ErrorBanner error={cycles.error} onRetry={cycles.reload} />}
-      {cycles.data && cycles.data.length === 0 && <Empty>Aún no hay ciclos. Dirección debe crear uno.</Empty>}
-      {cycles.data && cycles.data.length > 0 && (
-        <Field label="Ciclo">
-          <select value={cycleId} onChange={(e) => setCycleId(e.target.value)}>
-            {cycles.data.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </Field>
-      )}
-      {data.loading && !d && <Loading />}
+      {cycles.loading && <Loading />}
+      {cycles.data?.length === 0 && <Empty>Aún no hay un periodo académico. Puedes crearlo en Configuración.</Empty>}
+      {cycles.data && cycles.data.length > 0 && <CyclePicker cycles={cycles.data} value={cycleId} onChange={setCycleId} />}
       {data.error && <ErrorBanner error={data.error} onRetry={data.reload} />}
-
-      {d && (
-        <>
-          <div className="kpis">
-            <div className="kpi">
-              <span className="kpi-label">Deuda vencida</span>
-              <strong>{money(overdueTotal)}</strong>
-              <span className="muted">{debt.length} alumno{debt.length === 1 ? '' : 's'}</span>
-            </div>
-            <div className="kpi">
-              <span className="kpi-label">Solicitudes pendientes</span>
-              <strong>{pending.length}</strong>
-              <span className="muted">no ocupan cupo</span>
-            </div>
-            <div className="kpi">
-              <span className="kpi-label">Excepciones vigentes</span>
-              <strong>{exceptions.length}</strong>
-              <span className="muted">ocupan cupo</span>
-            </div>
-            <div className="kpi">
-              <span className="kpi-label">Faltas por decidir</span>
-              <strong>{needDecision.length}</strong>
-              <span className="muted">{absences.length} con aviso</span>
-            </div>
-          </div>
-
-          <Card title="Deuda vencida">
-            {debt.length === 0 ? (
-              <Empty>No hay deuda vencida en este ciclo.</Empty>
-            ) : (
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr><th>Alumno</th><th>Vencida</th><th>Saldo total</th><th>Desde</th><th /></tr>
-                  </thead>
-                  <tbody>
-                    {debt.map((c) => (
-                      <tr key={c.student_id}>
-                        <td><strong>{c.full_name}</strong></td>
-                        <td><strong>{money(c.balance ?? 0)}</strong> <Badge tone="danger">Vencida</Badge></td>
-                        <td>{money(c.total_balance ?? 0)}</td>
-                        <td className="nowrap">{formatDate(c.due_date)}</td>
-                        <td className="right">
-                          <button type="button" className="btn btn-ghost" onClick={() => navigate(`/alumnos/${c.student_id}`)}>Ver ficha</button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-            <Notice tone="info">
-              La excepción con fecha futura no aparece como vencida hasta su fecha límite. El seguimiento se registra en{' '}
-              <button type="button" className="link" onClick={() => navigate('/casos')}>Casos</button>.
-            </Notice>
-          </Card>
-
-          <Card title="Faltas">
-            {absences.length === 0 ? (
-              <Empty>Ningún alumno alcanzó el aviso de faltas.</Empty>
-            ) : (
-              <ul className="list">
-                {absences.map((c) => (
-                  <li key={c.student_id}>
-                    <span><strong>{c.full_name}</strong> · {c.absences} falta{c.absences === 1 ? '' : 's'} (límite {c.review_threshold})</span>
-                    <Badge tone={c.status === 'needs_decision' ? 'danger' : c.status === 'resolved' ? 'ok' : 'warn'}>
-                      {c.status === 'needs_decision' ? 'Requiere decisión' : c.status === 'resolved' ? 'Resuelto' : 'Aviso'}
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
-          <Card title="Cupos por grupo">
-            {d.groups.length === 0 ? (
-              <Empty>Este ciclo aún no tiene grupos.</Empty>
-            ) : (
-              <ul className="list">
-                {d.groups.map((g) => {
-                  const cap = d.caps[g.id]
-                  const pendingHere = d.enrollments.filter((e) => e.group_id === g.id && e.status === 'pending').length
-                  return (
-                    <li key={g.id}>
-                      <span><strong>{g.name}</strong> · {SHIFT_LABEL[g.shift]}</span>
-                      {cap ? <SeatBar capacity={cap.capacity} occupied={cap.occupied} pending={pendingHere} /> : <span className="muted">Cupo no disponible</span>}
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </Card>
-        </>
-      )}
+      {data.loading && cycleId && <Loading />}
+      {d && !data.loading && <>
+        <div className="overview-metrics">
+          <button className="overview-metric" onClick={() => { setTab('debt'); document.getElementById('prioridades')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }}><span className="metric-top">Por cobrar <Icon name="payment" size={19} /></span><strong>{money(overdue)}</strong><span>{debt.length === 0 ? 'Sin pagos vencidos' : `${debt.length} ${debt.length === 1 ? 'alumno con pagos vencidos' : 'alumnos con pagos vencidos'}`}</span></button>
+          <button className="overview-metric" onClick={() => navigate('/alumnos')}><span className="metric-top">Alumnos matriculados <Icon name="students" size={19} /></span><strong>{active}<small>en este ciclo</small></strong><span>{d.groups.length} {d.groups.length === 1 ? 'grupo' : 'grupos'} · {pending} {pending === 1 ? 'solicitud pendiente' : 'solicitudes pendientes'}</span></button>
+          <button className="overview-metric" onClick={() => { setTab('attendance'); document.getElementById('prioridades')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }) }}><span className="metric-top">Asistencia por revisar <Icon name="clock" size={19} /></span><strong>{absences.length}<small>{absences.length === 1 ? 'alumno' : 'alumnos'}</small></strong><span>{absences.filter((entry) => entry.requires_decision).length} requieren una decisión de dirección</span></button>
+        </div>
+        <div className="overview-grid">
+          <section className="priority-panel card" id="prioridades">
+            <div className="panel-heading"><div><span className="eyebrow">SEGUIMIENTO</span><h2>Lo que necesita atención</h2></div><button className="text-action" onClick={() => navigate('/casos')}>Ver todo <Icon name="arrow" size={16} /></button></div>
+            <div className="section-tabs" role="tablist" aria-label="Prioridades"><button role="tab" aria-selected={tab === 'debt'} onClick={() => setTab('debt')}>Cobranza <span>{debt.length}</span></button><button role="tab" aria-selected={tab === 'attendance'} onClick={() => setTab('attendance')}>Asistencia <span>{absences.length}</span></button></div>
+            {tab === 'debt' ? (debt.length ? <div className="priority-list">{debt.slice(0,5).map((entry) => <button className="priority-row" key={entry.student_id} onClick={() => navigate(`/alumnos/${entry.student_id}`)}><span className="student-avatar">{entry.full_name.split(' ').slice(0,2).map((part) => part[0]).join('')}</span><span className="priority-person"><strong>{entry.full_name}</strong><span>Venció el {formatDate(entry.due_date)}</span></span><span className="priority-amount">{money(entry.balance ?? 0)}<small>Pendiente</small></span><Icon name="arrow" size={16} /></button>)}</div> : <div className="overview-empty"><span className="empty-check"><Icon name="check" size={24} /></span><h3>Pagos al día</h3><p>No hay cuotas vencidas en este periodo.</p></div>) : (absences.length ? <div className="priority-list">{absences.slice(0,5).map((entry) => <button className="priority-row" key={entry.student_id} onClick={() => navigate('/casos')}><span className="student-avatar">{entry.full_name.split(' ').slice(0,2).map((part) => part[0]).join('')}</span><span className="priority-person"><strong>{entry.full_name}</strong><span>{entry.absences} faltas · límite de revisión: {entry.review_threshold}</span></span><Badge tone={entry.requires_decision ? 'danger' : 'warn'}>{entry.requires_decision ? 'Revisar' : 'Contactar'}</Badge><Icon name="arrow" size={16} /></button>)}</div> : <div className="overview-empty"><span className="empty-check"><Icon name="check" size={24} /></span><h3>Sin alertas de asistencia</h3><p>Los alumnos están por debajo del límite de aviso.</p></div>)}
+            {(tab === 'debt' ? debt.length : absences.length) > 5 && <p className="muted">Hay más alumnos en Seguimiento.</p>}
+          </section>
+          <aside className="overview-aside">
+            <Card title="Así van tus grupos">{d.groups.length ? <div className="group-overview">{d.groups.slice(0,4).map((group) => <div key={group.id}><div className="group-overview-title"><strong>{group.name}</strong><span>{SHIFT_LABEL[group.shift]}</span></div>{d.caps[group.id] ? <SeatBar capacity={d.caps[group.id].capacity} occupied={d.caps[group.id].occupied} /> : <span className="muted">Cupo no disponible</span>}</div>)}</div> : <Empty>Aún no hay grupos en este ciclo.</Empty>}{access?.role === 'admin' && <button className="text-action" onClick={() => navigate('/grupos')}>Administrar grupos <Icon name="arrow" size={16} /></button>}</Card>
+            <div className="enrollment-summary"><Icon name="book" size={22} /><div><h3>Matrículas por completar</h3><p>{pending} pendientes de inscripción · {exceptions} con autorización de pago.</p>{access?.role === 'admin' && <button className="text-action" onClick={() => navigate('/excepciones')}>Ver autorizaciones <Icon name="arrow" size={16} /></button>}</div></div>
+          </aside>
+        </div>
+      </>}
     </Page>
   )
 }

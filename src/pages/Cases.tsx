@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import CyclePicker from '../components/CyclePicker'
+import { useSelectedCycle } from '../lib/useSelectedCycle'
 import { Badge, Card, Empty, ErrorBanner, Field, Loading, Notice, Page, useAsync } from '../components/ui'
 import type { Tone } from '../components/ui'
 import { cycleCases, listCycles, listDecisions, listFollowups, registerAcademicDecision, registerFollowup } from '../lib/api'
@@ -25,10 +27,7 @@ export default function Cases() {
   const { access } = useSession()
   const isAdmin = access?.role === 'admin'
   const cycles = useAsync(listCycles, [])
-  const [cycleId, setCycleId] = useState('')
-  useEffect(() => {
-    if (!cycleId && cycles.data && cycles.data.length > 0) setCycleId(cycles.data[0].id)
-  }, [cycles.data, cycleId])
+  const [cycleId, setCycleId] = useSelectedCycle(cycles.data)
 
   const data = useAsync(
     async () => {
@@ -89,17 +88,11 @@ export default function Cases() {
   const decisionsOf = (studentId: string) => (d?.decisions ?? []).filter((x) => x.student_id === studentId)
 
   return (
-    <Page title="Casos" subtitle="Deuda vencida y faltas del ciclo, con el seguimiento de secretaría y la decisión de dirección.">
+    <Page title="Seguimiento" subtitle="Acuerdos con las familias, pagos pendientes y asistencia que necesita atención.">
       {cycles.error && <ErrorBanner error={cycles.error} onRetry={cycles.reload} />}
       {cycles.data && cycles.data.length === 0 && <Empty>Aún no hay ciclos.</Empty>}
       {cycles.data && cycles.data.length > 0 && (
-        <Field label="Ciclo">
-          <select value={cycleId} onChange={(e) => setCycleId(e.target.value)}>
-            {cycles.data.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </Field>
+        <CyclePicker cycles={cycles.data} value={cycleId} onChange={setCycleId} />
       )}
 
       {done && <Notice tone="ok">{done}</Notice>}
@@ -141,7 +134,7 @@ export default function Cases() {
               </div>
             )}
             <Notice tone="info">
-              «Vencida» es el importe calculado por la base con la fecha excepcional incluida. Una deuda sale de esta lista cuando se paga.
+              Aquí aparecen solo los pagos que ya vencieron. Al regularizar el saldo, el alumno sale de esta lista.
             </Notice>
           </Card>
 
@@ -183,7 +176,7 @@ export default function Cases() {
                 </table>
               </div>
             )}
-            <Notice tone="info">La decisión no modifica las asistencias ni desaprueba al alumno. Dirección puede registrar varias para conservar el historial.</Notice>
+            <Notice tone="info">El registro de asistencia se conserva. Las decisiones y los acuerdos quedan en el historial del alumno.</Notice>
           </Card>
 
           {panel && (

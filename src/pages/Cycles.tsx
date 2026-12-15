@@ -40,7 +40,7 @@ const toDraft = (c: Cycle): Draft => ({
 })
 
 /** D02 — Ciclos y reglas (dirección). */
-export default function Cycles() {
+export default function Cycles({ embedded = false }: { embedded?: boolean }) {
   const { access } = useSession()
   const cycles = useAsync(listCycles, [])
   const [editing, setEditing] = useState<string | 'new' | null>(null)
@@ -96,8 +96,9 @@ export default function Cycles() {
 
   return (
     <Page
-      title="Ciclos y reglas"
-      subtitle="Define cuándo empieza el ciclo y cuántas faltas generan aviso y revisión."
+      title="Ciclos académicos"
+      subtitle="Fechas, grados y criterios de asistencia de cada periodo."
+      embedded={embedded}
       actions={
         editing === null && (
           <button type="button" className="btn btn-primary" onClick={() => open()}>
@@ -123,7 +124,7 @@ export default function Cycles() {
             <Field label="Fin" error={errors.end_date}>
               <input type="date" value={draft.end_date} onChange={(e) => set('end_date', e.target.value)} />
             </Field>
-            <Field label="Faltas para aviso" error={errors.warning_absences} hint="Demo: 10">
+            <Field label="Faltas para aviso" error={errors.warning_absences} hint="Cantidad de faltas para contactar al apoderado">
               <input
                 type="number"
                 min={1}
@@ -131,7 +132,7 @@ export default function Cycles() {
                 onChange={(e) => set('warning_absences', e.target.value)}
               />
             </Field>
-            <Field label="Faltas para revisión" error={errors.review_absences} hint="Demo: 15; debe ser mayor que el aviso">
+            <Field label="Faltas para revisión" error={errors.review_absences} hint="Debe ser mayor que la cantidad de aviso">
               <input
                 type="number"
                 min={2}
