@@ -74,7 +74,7 @@ export default function Exceptions() {
   }
 
   return (
-    <Page title="Autorizaciones de matrícula" subtitle="Permite que un alumno asista con la inscripción impaga hasta una fecha límite. Ocupa cupo y la deuda se conserva.">
+    <Page title="Autorizaciones de matrícula" subtitle="Autoriza la asistencia con inscripción pendiente.">
       {done && <Notice tone="ok" title="Excepción autorizada">{done}</Notice>}
       {failure && <ErrorBanner error={failure} />}
       {failure?.hint === 'EXCEPTION_STATUS_INVALID' && (

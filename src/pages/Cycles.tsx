@@ -97,7 +97,7 @@ export default function Cycles({ embedded = false }: { embedded?: boolean }) {
   return (
     <Page
       title="Ciclos académicos"
-      subtitle="Fechas, grados y criterios de asistencia de cada periodo."
+      subtitle="Fechas y criterios de asistencia."
       embedded={embedded}
       actions={
         editing === null && (

@@ -142,7 +142,7 @@ export default function Groups() {
   return (
     <Page
       title="Grupos y docentes"
-      subtitle="Organiza los grupos, asigna docentes y consulta las vacantes disponibles."
+      subtitle="Grupos, docentes y vacantes."
       actions={
         editing === null && (
           <button type="button" className="btn btn-primary" onClick={() => open()} disabled={!d || d.cycles.length === 0}>

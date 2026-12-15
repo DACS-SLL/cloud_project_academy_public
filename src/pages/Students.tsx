@@ -55,7 +55,7 @@ export function StudentList() {
   })
 
   return (
-    <Page title="Alumnos" subtitle="La información de cada estudiante, su matrícula y sus pagos." actions={<button className="btn btn-ghost" disabled={!d || !rows.length} onClick={() => downloadCsv('alumnos.csv', [['Alumno', 'DNI', 'Estado', 'Grupo', 'Ciclo'], ...rows.map((student) => { const enrollment = d?.enrollments.find((entry) => entry.student_id === student.id); return [student.full_name, student.document_id, enrollment ? ENROLLMENT_LABEL[enrollment.status] : 'Sin matrícula', d?.groups.find((group) => group.id === (enrollment?.group_id ?? student.group_id))?.name, d?.cycles.find((cycle) => cycle.id === enrollment?.cycle_id)?.name] })])}>Exportar CSV</button>}>
+    <Page title="Alumnos" subtitle="Matrículas y pagos de tus alumnos." actions={<button className="btn btn-ghost" disabled={!d || !rows.length} onClick={() => downloadCsv('alumnos.csv', [['Alumno', 'DNI', 'Estado', 'Grupo', 'Ciclo'], ...rows.map((student) => { const enrollment = d?.enrollments.find((entry) => entry.student_id === student.id); return [student.full_name, student.document_id, enrollment ? ENROLLMENT_LABEL[enrollment.status] : 'Sin matrícula', d?.groups.find((group) => group.id === (enrollment?.group_id ?? student.group_id))?.name, d?.cycles.find((cycle) => cycle.id === enrollment?.cycle_id)?.name] })])}>Exportar CSV</button>}>
       <input
         className="search"
         placeholder="Buscar por nombre o DNI"

@@ -36,7 +36,7 @@ export default function Settings() {
     setBusy(false)
   }
   return (
-    <Page title="Configuración" subtitle="Tu cuenta y la organización de los periodos académicos.">
+    <Page title="Configuración" subtitle="Tu cuenta y los ciclos académicos.">
       <div className="section-tabs" role="tablist" aria-label="Configuración">
         {access?.role === 'admin' && <button role="tab" aria-selected={tab === 'ciclos'} onClick={() => setTab('ciclos')}>Ciclos académicos</button>}
         <button role="tab" aria-selected={tab === 'cuenta'} onClick={() => setTab('cuenta')}>Mi cuenta</button>

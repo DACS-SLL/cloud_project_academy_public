@@ -19,7 +19,7 @@ export default function TeacherHome() {
   const d = data.data
 
   return (
-    <Page title="Mis grupos y cursos" subtitle="Solo ves los grupos y cursos que dirección te asignó.">
+    <Page title="Mis grupos y cursos" subtitle="Tus grupos y cursos asignados.">
       {data.loading && <Loading />}
       {data.error && <ErrorBanner error={data.error} onRetry={data.reload} />}
       {d && d.groups.length === 0 && <Empty>Todavía no tienes grupos asignados.</Empty>}

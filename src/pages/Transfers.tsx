@@ -63,7 +63,7 @@ export default function Transfers() {
   }
 
   return (
-    <Page title="Traslados" subtitle="Cambia a un alumno de grupo dentro del mismo ciclo. Solo matrículas activas o excepcionales.">
+    <Page title="Traslados" subtitle="Cambia de grupo dentro del mismo ciclo.">
       {okMessage && <Notice tone="ok" title="Traslado realizado">{okMessage}</Notice>}
       {failure && (
         <ErrorBanner error={failure} />
