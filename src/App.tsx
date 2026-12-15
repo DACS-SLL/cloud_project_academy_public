@@ -185,14 +185,12 @@ function Shell() {
   const active = (target: string) => path === target || path.startsWith(target + '/') || (target === '/configuracion' && path === '/ciclos')
   const current = ROUTES.find((route) => matchRoute(route.path, path))
   const navLink = (route: RouteDef) => <a key={route.path} href={`#${route.path}`} className={active(route.path) ? 'is-active' : ''} aria-current={active(route.path) ? 'page' : undefined}><Icon name={route.icon ?? 'home'} size={19} /><span>{route.nav}</span></a>
-  const initials = access.academy_name.split(' ').filter((word) => word.toLowerCase() !== 'academia').slice(0,2).map((word) => word[0]).join('') || 'A'
   return (
     <div className="shell">
       <a className="skip-link" href="#contenido">Ir al contenido</a>
       {menuOpen && <button className="nav-backdrop" aria-label="Cerrar menú" onClick={() => setMenuOpen(false)} />}
       <aside className={`sidebar${menuOpen ? ' is-open' : ''}`} id="menu-principal">
         <a className="sidebar-brand" href={`#${HOME[role]}`} aria-label="Inicio de Academia"><span className="brand-mark">a.</span><span>Academia<span className="brand-caption">GESTIÓN ACADÉMICA</span></span></a>
-        <div className="academy-switch"><span className="academy-monogram">{initials}</span><div><strong>{access.academy_name}</strong><span>{ROLE_LABEL[role]}</span></div></div>
         <nav className="sidenav" aria-label="Principal">
           {['Día a día', 'Organización'].map((section) => { const links = mine.filter((route) => route.nav && route.section === section); return links.length > 0 && <div className="nav-section" key={section}><span className="nav-section-label">{section}</span>{links.map(navLink)}</div> })}
           <div className="nav-bottom">{mine.filter((route) => route.path === '/configuracion').map(navLink)}<button className="nav-logout" onClick={session.signOut}><Icon name="logout" size={19} /><span>Cerrar sesión</span></button></div>

@@ -368,7 +368,7 @@ export default function RegisterPayment() {
   const blocked = recovery.phase !== 'none' || hasAttempt
 
   return (
-    <Page title="Registrar pago" subtitle="Solo pagos bancarios. Cada pago exige su voucher y su verificación en el medio externo.">
+    <Page title="Registrar pago" subtitle="Registra un pago bancario verificado y su comprobante.">
       {recoveryBox}
       <Card title="1. Alumno y cargo">
         <div className="form-grid">

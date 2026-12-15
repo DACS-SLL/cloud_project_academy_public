@@ -89,7 +89,7 @@ export function SessionList() {
   }
 
   return (
-    <Page title="Sesiones y asistencia" subtitle="Crea la sesión de clase y pasa lista. Solo ves tus grupos y cursos asignados.">
+    <Page title="Sesiones y asistencia" subtitle="Crea una clase y registra la asistencia.">
       {data.loading && !d && <Loading />}
       {data.error && <ErrorBanner error={data.error} onRetry={data.reload} />}
       {d && d.assignments.length === 0 && <Empty>Dirección aún no te asignó un grupo y curso.</Empty>}

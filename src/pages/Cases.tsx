@@ -88,7 +88,7 @@ export default function Cases() {
   const decisionsOf = (studentId: string) => (d?.decisions ?? []).filter((x) => x.student_id === studentId)
 
   return (
-    <Page title="Seguimiento" subtitle="Acuerdos con las familias, pagos pendientes y asistencia que necesita atención.">
+    <Page title="Seguimiento" subtitle="Pagos, faltas y acuerdos con las familias.">
       {cycles.error && <ErrorBanner error={cycles.error} onRetry={cycles.reload} />}
       {cycles.data && cycles.data.length === 0 && <Empty>Aún no hay ciclos.</Empty>}
       {cycles.data && cycles.data.length > 0 && (
